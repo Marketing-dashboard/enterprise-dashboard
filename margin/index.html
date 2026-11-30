@@ -1252,9 +1252,10 @@ function renderTable(){
     const icon=multi?`<span class="expand-icon" id="ei-${bkEnc(g.key)}">▶ </span>`:'';
     const onclick=multi?` onclick="toggleModels('${bkEnc(g.key)}')"`:' style="cursor:default"';
     h+=`<tr class="brand-row"${onclick}><td class="s0" style="white-space:nowrap">${fmtDate(g.date)}</td><td class="s1">${icon}${escH(g.brand)}</td><td class="s2" style="color:var(--text3);font-weight:400;font-size:11px">${multi?nc+' models':escH(g.models[0].model)}</td>`;
-    h+=chCells('aw',g.awS,g.awL,g.awT,g.awPVL,g.awRev,g.awMgn,0,0,false,g.awUG);
-    h+=chCells('fb',g.fbS,g.fbL,g.fbT,g.fbPVL,g.fbRev,g.fbMgn,0,0,false,g.fbUG);
-    h+=chCells('ctwa',g.ctwaS,g.ctwaL,g.ctwaT,g.ctwaPVL,g.ctwaRev,g.ctwaMgn,0,0,false,g.ctwaUG);
+    const sm=!multi?g.models[0]:null;
+    h+=chCells('aw',g.awS,g.awL,g.awT,g.awPVL,g.awRev,g.awMgn,sm?sm.awSoldCPL||0:0,sm?sm.awValPct||0:0,false,g.awUG);
+    h+=chCells('fb',g.fbS,g.fbL,g.fbT,g.fbPVL,g.fbRev,g.fbMgn,sm?sm.fbSoldCPL||0:0,sm?sm.fbValPct||0:0,false,g.fbUG);
+    h+=chCells('ctwa',g.ctwaS,g.ctwaL,g.ctwaT,g.ctwaPVL,g.ctwaRev,g.ctwaMgn,sm?sm.ctwaSoldCPL||0:0,sm?sm.ctwaValPct||0:0,false,g.ctwaUG);
     h+=chCells('comb',g.cS,g.cL,g.cT,g.cPVL,g.cRev,g.cMgn,0,0,true,g.cUG);
     h+='</tr>';
     if(multi) for(const r of g.models){
