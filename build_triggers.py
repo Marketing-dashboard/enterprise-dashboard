@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 SPREADSHEET_ID = '1Pbckm2WZ3b0NGMiZ7QeWOuPRHPnUso1EVnETud6t1aw'  # old sheet (Demand/Ref tabs)
 ENT_SHEET_ID  = '1BCOWyyUTVmWkVIxKzMV28oZPhBWdlWAr_S1iEYVimJI'  # new spends sheet
 ENT_GID_NEW   = '0'
-TRIG_SHEET_ID = '127wAiu04aIeV8V7RicOwlutE5ALv0KyKwPBfhnZi1ZU'  # Nov'26 triggers sheet
+TRIG_SHEET_ID = '1HhZhB4yOXYWFoO1NMMBhM0XB1xVQP-LpEHqLIKLIAO8'  # Dec'26 triggers sheet
 TRIG_GID_NEW  = '0'
 EXCEL_PATH = r'C:\Users\Deepanshi Ahuja\Desktop\Enterprise-dashboard-sold_cpl.xlsx'
 DASH_PATH  = os.path.join(os.path.dirname(__file__), 'margin', 'index.html')
@@ -169,7 +169,7 @@ for r in trig_rows:
             date_str = datetime.strptime(date_raw, '%d-%b-%Y').strftime('%Y-%m-%d')
     except:
         date_str = date_raw
-    if not date_str.startswith('2026-11'):
+    if not date_str.startswith('2026-12'):
         continue
 
     # Brand/model normalization
