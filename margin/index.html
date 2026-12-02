@@ -828,7 +828,7 @@ async function loadData(){
     // Brand canonical-casing map: prefer mixed-case over ALL-CAPS for same brand
     const _brandCanon={};
     for(const r of parsedEnt){
-      if((r['Month']||'').trim()&&(r['Month']||'').trim()!=="Nov'26") continue;
+      if((r['Month']||'').trim()&&(r['Month']||'').trim()!=="Dec'26") continue;
       const b=(r['Brand']||'').trim(); if(!b||b==='#N/A'||b==='N/A') continue;
       const bl=b.toLowerCase();
       if(!_brandCanon[bl]){_brandCanon[bl]=b;}
@@ -836,7 +836,7 @@ async function loadData(){
     }
     for(const r of parsedEnt){
       const mo=(r['Month']||'').trim();
-      if(mo && mo!=="Nov'26") continue;
+      if(mo && mo!=="Dec'26") continue;
       const date=normalizeDate(r['Day']);
       const rawBrand=(r['Brand']||'').trim();
       if(!rawBrand||rawBrand==='#N/A'||rawBrand==='N/A') continue;
@@ -928,7 +928,7 @@ async function loadData(){
       const gcAgg={};
       for(const r of parsedEnt){
         const mo=(r['Month']||'').trim();
-        if(mo && mo!=="Nov'26") continue;
+        if(mo && mo!=="Dec'26") continue;
         const rawCT=(r['Campaign Type']||'').trim();
         const bu=(r['BU Type']||'').trim();
         const src=rawCT||bu;
