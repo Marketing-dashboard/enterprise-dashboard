@@ -17,7 +17,7 @@ TRIG_GID_NEW  = '0'
 EXCEL_PATH = r'C:\Users\Deepanshi Ahuja\Desktop\Enterprise-dashboard-sold_cpl.xlsx'
 DASH_PATH  = os.path.join(os.path.dirname(__file__), 'margin', 'index.html')
 
-# Nov'26 daily demand (run rates) — update each month
+# Dec'26 daily demand (run rates) — update each month
 DEMAND_OCT = {
     'Toyota Camry': 24,
     'Toyota Vellfire': 24,
@@ -101,7 +101,7 @@ try:
     ent_rows = [r for r in ent_rows_raw
                 if (r.get('Brand') or '').strip() not in ('', '#N/A', 'N/A')
                 and (r.get('BU Type') or '').strip().lower() in VALID_BU_TYPES
-                and (r.get('Month') or '').strip() == "Nov'26"]
+                and (r.get('Month') or '').strip() == "Dec'26"]
     spend_brands = set()
     for r in ent_rows:
         b = (r.get('Brand') or '').strip().lower()
@@ -321,18 +321,21 @@ if os.path.exists(HIST_XLSX):
     _hdf = _pd.read_excel(HIST_XLSX).fillna(0)
     _hdf['Brand'] = _hdf['Brand'].str.strip().replace({'citroen': 'Citroen', 'TATA EV': 'Tata EV'})
     _hdf['Model'] = _hdf['Model'].str.strip()
+    def _tonum(v):
+        try: return float(str(v).replace('₹','').replace(',','').strip())
+        except: return 0.0
     hist_agg = {}
     for _, _r in _hdf.iterrows():
         _key = f"{_r['Month']}|{_r['Brand']}|{_r['Model']}|{_r['Channel']}"
-        _pvl = float(_r['Triggered MS']) * float(_r['Validation%'])
-        _rev = _pvl * float(_r['Sold CPL'])
+        _pvl = _tonum(_r['Triggered MS']) * _tonum(_r['Validation%'])
+        _rev = _pvl * _tonum(_r['Sold CPL'])
         if _key not in hist_agg:
-            hist_agg[_key] = {'seg': _r['Segment'], 's': 0, 'l': 0, 'ug': 0, 't': 0, 'pvl': 0, 'rev': 0, 'sc': float(_r['Sold CPL']), 'vp': float(_r['Validation%'])}
+            hist_agg[_key] = {'seg': _r['Segment'], 's': 0, 'l': 0, 'ug': 0, 't': 0, 'pvl': 0, 'rev': 0, 'sc': _tonum(_r['Sold CPL']), 'vp': _tonum(_r['Validation%'])}
         _h = hist_agg[_key]
-        _h['s'] += float(_r['Spends']); _h['l'] += float(_r['Leads'])
-        _h['ug'] += float(_r['Unique Gen']); _h['t'] += float(_r['Triggered MS'])
+        _h['s'] += _tonum(_r['Spends']); _h['l'] += _tonum(_r['Leads'])
+        _h['ug'] += _tonum(_r['Unique Gen']); _h['t'] += _tonum(_r['Triggered MS'])
         _h['pvl'] += _pvl; _h['rev'] += _rev
-        _h['sc'] = float(_r['Sold CPL']); _h['vp'] = float(_r['Validation%'])
+        _h['sc'] = _tonum(_r['Sold CPL']); _h['vp'] = _tonum(_r['Validation%'])
     for _v in hist_agg.values():
         _v['s'] = round(_v['s']); _v['l'] = round(_v['l'], 2); _v['ug'] = round(_v['ug'], 2)
         _v['t'] = round(_v['t'], 2); _v['pvl'] = round(_v['pvl'], 2); _v['rev'] = round(_v['rev'], 2)
