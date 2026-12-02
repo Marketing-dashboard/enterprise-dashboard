@@ -326,6 +326,8 @@ if os.path.exists(HIST_XLSX):
         except: return 0.0
     hist_agg = {}
     for _, _r in _hdf.iterrows():
+        if _tonum(_r.get('Spends', 0)) == 0:
+            continue
         _key = f"{_r['Month']}|{_r['Brand']}|{_r['Model']}|{_r['Channel']}"
         _pvl = _tonum(_r['Triggered MS']) * _tonum(_r['Validation%'])
         _rev = _pvl * _tonum(_r['Sold CPL'])
