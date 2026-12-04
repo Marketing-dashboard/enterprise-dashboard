@@ -1528,6 +1528,7 @@ const HIST_KPI_DEFS=[
 ];
 let _histVisKPIs=new Set(['spends','leads','tleads','cpl','tcpl','margin']);
 let _histSelMonths=new Set(["Nov'26","Dec'26"]);
+let _histSortKey=null, _histSortMo=null, _histSortDir=1; // 1=asc,-1=desc
 
 function renderHistMonthSelector(){
   const bar=document.getElementById('histMonthSelector');
@@ -1613,6 +1614,33 @@ function toggleHistKPI(key,on){
   renderHist();
 }
 
+function sortHistBy(mo,key){
+  if(_histSortMo===mo && _histSortKey===key){ _histSortDir*=-1; }
+  else { _histSortMo=mo; _histSortKey=key; _histSortDir=-1; } // first click = desc
+  renderHist();
+}
+
+function _histRowVal(row, mo, key){
+  const d=row.months[mo];
+  if(!d) return -Infinity;
+  const {s,l,ug,t,pvl,rev,sc,vp}=d;
+  switch(key){
+    case 'spends':  return s;
+    case 'leads':   return l;
+    case 'ugen':    return ug;
+    case 'tleads':  return t;
+    case 'trigpct': return ug>0?t/ug:0;
+    case 'pvl':     return pvl;
+    case 'soldcpl': return sc;
+    case 'valpct':  return vp;
+    case 'cpl':     return l>0?s/l:0;
+    case 'tcpl':    return t>0?s/t:0;
+    case 'revenue': return rev;
+    case 'margin':  return rev>0?(1-s/rev):0;
+    default: return 0;
+  }
+}
+
 function renderHist(){
   if(typeof _localHistData==='undefined'){
     document.getElementById('histTableContainer').innerHTML='<div class="empty">Historical data not available.</div>';
@@ -1657,7 +1685,12 @@ function renderHist(){
     m.sc=v.sc; m.vp=v.vp;
   }
 
-  const rows=Object.values(agg).sort((a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model));
+  let rows=Object.values(agg);
+  if(_histSortKey && _histSortMo && activeMoSet.has(_histSortMo)){
+    rows.sort((a,b)=>(_histRowVal(b,_histSortMo,_histSortKey)-_histRowVal(a,_histSortMo,_histSortKey))*_histSortDir);
+  } else {
+    rows.sort((a,b)=>a.brand.localeCompare(b.brand)||a.model.localeCompare(b.model));
+  }
   document.getElementById('histRowCount').textContent=rows.length+' models';
 
   if(!rows.length){
@@ -1702,9 +1735,13 @@ function renderHist(){
   });
   h+='</tr><tr>';
   activeMos.forEach((mo,mi)=>{
+    const moEsc=mo.replace(/'/g,"\\'");
     visKPIs.forEach((k,ki)=>{
       const first=ki===0?` hist-m-first-${mi%8}`:'';
-      h+=`<th class="hist-m-kpi-${mi%8}${first}" style="font-size:10px;padding:5px 7px;white-space:nowrap">${k.label}</th>`;
+      const isActive=_histSortMo===mo&&_histSortKey===k.key;
+      const arrow=isActive?(_histSortDir===-1?' ▼':' ▲'):'';
+      const activeStyle=isActive?'text-decoration:underline;cursor:pointer;':'cursor:pointer;';
+      h+=`<th class="hist-m-kpi-${mi%8}${first}" style="font-size:10px;padding:5px 7px;white-space:nowrap;${activeStyle}" onclick="sortHistBy('${moEsc}','${k.key}')" title="Sort by ${k.label}">${k.label}${arrow}</th>`;
     });
   });
   h+='</tr></thead><tbody>';
