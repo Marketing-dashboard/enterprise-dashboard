@@ -323,7 +323,7 @@ for r in ent_rows_raw:
     if mo not in HIST_CAMP_MONTHS:
         continue
     bu = (r.get('BU Type') or '').strip().lower()
-    if bu not in VALID_BU_TYPES:
+    if bu not in ('media sales-ga', 'adwords', 'google'):
         continue
     brand_raw = (r.get('Brand') or '').strip()
     model_raw = (r.get('Model') or '').strip()
