@@ -1570,8 +1570,15 @@ function renderGoogleCamp(){
     }
   }
 
-  let rows=Object.values(agg);
-  if(!rows.length){el.innerHTML='<div class="empty">No campaigns for selected filters.</div>';return;}
+  // Keep only campaigns that have spend in at least one selected month
+  let rows=Object.values(agg).filter(r=>{
+    for(const mo of activeMos){
+      const d=mo==="Dec'26"?(r.dec||null):(r.months[mo]||null);
+      if(d&&(d.s||0)>0) return true;
+    }
+    return false;
+  });
+  if(!rows.length){el.innerHTML='<div class="empty">No campaigns with spend for selected filters.</div>';return;}
 
   // Sort
   if(_gcSortKey&&_gcSortMo&&activeMos.includes(_gcSortMo)){
