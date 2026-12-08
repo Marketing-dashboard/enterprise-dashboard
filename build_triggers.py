@@ -313,8 +313,38 @@ HIST_CAMP_SHEETS = {
     "Nov'26": ('127wAiu04aIeV8V7RicOwlutE5ALv0KyKwPBfhnZi1ZU', '0'),
 }
 HIST_JLR_BRANDS = {'jlr','land rover','jaguar','lexus','citroen','river'}
+HIST_CAMP_MONTHS = set(HIST_CAMP_SHEETS.keys())
 print('Building historical campaign trigger data...')
-camp_hist = {}  # {campaign: {month: {brand, model, t}}}
+camp_hist = {}  # {campaign: {month: {brand, model, t, s, l}}}
+
+# 1. Spends + leads from ENT sheet (all months except Dec)
+for r in ent_rows_raw:
+    mo = (r.get('Month') or '').strip()
+    if mo not in HIST_CAMP_MONTHS:
+        continue
+    bu = (r.get('BU Type') or '').strip().lower()
+    if bu not in VALID_BU_TYPES:
+        continue
+    brand_raw = (r.get('Brand') or '').strip()
+    model_raw = (r.get('Model') or '').strip()
+    if not brand_raw or not model_raw:
+        continue
+    camp = (r.get('Campaigns') or '').strip()
+    if not camp:
+        continue
+    def _pn(v):
+        try: return float(str(v).replace(',','').strip() or 0)
+        except: return 0.0
+    s = _pn(r.get('Cost', 0))
+    l = _pn(r.get('Leads', 0))
+    if camp not in camp_hist:
+        camp_hist[camp] = {}
+    if mo not in camp_hist[camp]:
+        camp_hist[camp][mo] = {'brand': brand_raw, 'model': model_raw, 't': 0, 's': 0, 'l': 0}
+    camp_hist[camp][mo]['s'] += s
+    camp_hist[camp][mo]['l'] += l
+
+# 2. Triggers from historical trigger sheets
 for month_label, (sid, gid) in HIST_CAMP_SHEETS.items():
     try:
         rows = gsheet_csv(sid, gid)
@@ -338,7 +368,13 @@ for month_label, (sid, gid) in HIST_CAMP_SHEETS.items():
             if camp not in camp_hist:
                 camp_hist[camp] = {}
             if month_label not in camp_hist[camp]:
-                camp_hist[camp][month_label] = {'brand': brand_raw, 'model': model_raw, 't': 0}
+                camp_hist[camp][month_label] = {'brand': brand_raw, 'model': model_raw, 't': 0, 's': 0, 'l': 0}
+            else:
+                # fill brand/model if missing (spends row may already exist)
+                if not camp_hist[camp][month_label].get('brand'):
+                    camp_hist[camp][month_label]['brand'] = brand_raw
+                if not camp_hist[camp][month_label].get('model'):
+                    camp_hist[camp][month_label]['model'] = model_raw
             camp_hist[camp][month_label]['t'] += t
     except Exception as e:
         print(f'  WARNING: could not fetch {month_label}: {e}')
