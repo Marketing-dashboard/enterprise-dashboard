@@ -305,6 +305,57 @@ else:
     content = content[:insert] + '\n' + embed_ct + content[insert:]
     print(f'  _localCampTrigData inserted ({len(CT_JSON)//1024}KB, {len(ct_trig_agg)} campaigns)')
 
+# ── Build _localCampHistData (utm_campaign → per-month trigger counts for Aug-Nov) ──
+HIST_CAMP_SHEETS = {
+    "Aug'26": ('1kD6z8CpeaII8Ls545_ZSLv4hqQrwUeWoPWgegtzyka8', '0'),
+    "Sep'26": ('1KXaUoUsEIrMHajuMGegVSYCnfeVmCLEfQFX9eujavp0', '0'),
+    "Oct'26": ('1-zfVWep63EUMuedKEAcXAEV4gawJ1R3zYzvuadb8QLk', '0'),
+    "Nov'26": ('127wAiu04aIeV8V7RicOwlutE5ALv0KyKwPBfhnZi1ZU', '0'),
+}
+HIST_JLR_BRANDS = {'jlr','land rover','jaguar','lexus','citroen','river'}
+print('Building historical campaign trigger data...')
+camp_hist = {}  # {campaign: {month: {brand, model, t}}}
+for month_label, (sid, gid) in HIST_CAMP_SHEETS.items():
+    try:
+        rows = gsheet_csv(sid, gid)
+        for r in rows:
+            camp = (r.get('utm_campaign') or '').strip()
+            if not camp:
+                continue
+            brand_raw = (r.get('Brand_Mapped') or r.get('brand') or '').strip()
+            model_raw = (r.get('Model_Mapped') or r.get('model') or '').strip()
+            fb_low = brand_raw.lower()
+            use_list = any(x in fb_low for x in HIST_JLR_BRANDS)
+            try:
+                triggered = float(r.get('Triggered') or 0)
+            except: triggered = 0
+            try:
+                list_id = float(r.get('Triggered in List_ID') or 0)
+            except: list_id = 0
+            t = list_id if use_list else triggered
+            if t <= 0:
+                continue
+            if camp not in camp_hist:
+                camp_hist[camp] = {}
+            if month_label not in camp_hist[camp]:
+                camp_hist[camp][month_label] = {'brand': brand_raw, 'model': model_raw, 't': 0}
+            camp_hist[camp][month_label]['t'] += t
+    except Exception as e:
+        print(f'  WARNING: could not fetch {month_label}: {e}')
+
+CAMP_HIST_JSON = json.dumps(camp_hist, ensure_ascii=False)
+embed_ch = f'const _localCampHistData={CAMP_HIST_JSON};'
+existing_ch = content.find('const _localCampHistData=')
+if existing_ch >= 0:
+    end_ch = content.find(';', existing_ch) + 1
+    if content[end_ch:end_ch+1] == '\n': end_ch += 1
+    content = content[:existing_ch] + embed_ch + '\n' + content[end_ch:]
+    print(f'  _localCampHistData replaced ({len(CAMP_HIST_JSON)//1024}KB, {len(camp_hist)} campaigns)')
+else:
+    insert = content.find('const _localCampTrigData=')
+    content = content[:insert] + embed_ch + '\n' + content[insert:]
+    print(f'  _localCampHistData inserted ({len(CAMP_HIST_JSON)//1024}KB, {len(camp_hist)} campaigns)')
+
 # Replace _localHistData (from Historic_data_enterprise.xlsx)
 HIST_XLSX = r'C:\Users\Deepanshi Ahuja\Desktop\Historic_data_enterprise.xlsx'
 if os.path.exists(HIST_XLSX):
