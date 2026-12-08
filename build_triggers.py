@@ -352,6 +352,9 @@ for month_label, (sid, gid) in HIST_CAMP_SHEETS.items():
             camp = (r.get('utm_campaign') or '').strip()
             if not camp:
                 continue
+            # Only Google/Adwords campaigns
+            if src_to_channel(r.get('final_source') or r.get('Campaign Type') or '') != 'Adwords':
+                continue
             brand_raw = (r.get('Brand_Mapped') or r.get('brand') or '').strip()
             model_raw = (r.get('Model_Mapped') or r.get('model') or '').strip()
             fb_low = brand_raw.lower()
