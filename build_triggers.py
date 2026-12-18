@@ -173,7 +173,8 @@ for r in trig_rows:
     is_lexus   = 'lexus' in fb_low
     is_citroen = 'citroen' in fb_low
     is_river   = 'river' in fb_low
-    use_list_id = is_jlr or is_lexus or is_citroen or is_river
+    is_jeep    = 'jeep' in fb_low
+    use_list_id = is_jlr or is_lexus or is_citroen or is_river or is_jeep
     # Normalize model names
     model_l = model_mapped.lower()
     if brand_l in TRIG_MODEL_NORM_STATIC:
@@ -312,7 +313,7 @@ HIST_CAMP_SHEETS = {
     "Oct'26": ('1-zfVWep63EUMuedKEAcXAEV4gawJ1R3zYzvuadb8QLk', '0'),
     "Nov'26": ('127wAiu04aIeV8V7RicOwlutE5ALv0KyKwPBfhnZi1ZU', '0'),
 }
-HIST_JLR_BRANDS = {'jlr','land rover','jaguar','lexus','citroen','river'}
+HIST_JLR_BRANDS = {'jlr','land rover','jaguar','lexus','citroen','river','jeep'}
 HIST_CAMP_MONTHS = set(HIST_CAMP_SHEETS.keys())
 print('Building historical campaign trigger data...')
 camp_hist = {}  # {campaign: {month: {brand, model, t, s, l}}}
@@ -365,7 +366,7 @@ for month_label, (sid, gid) in HIST_CAMP_SHEETS.items():
             try:
                 list_id = float(r.get('Triggered in List_ID') or 0)
             except: list_id = 0
-            t = list_id if use_list else triggered
+            t = (triggered + list_id) if use_list else triggered
             if t <= 0:
                 continue
             if camp not in camp_hist:
