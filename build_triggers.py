@@ -12,7 +12,8 @@ sys.stdout.reconfigure(encoding='utf-8')
 SPREADSHEET_ID = '1Pbckm2WZ3b0NGMiZ7QeWOuPRHPnUso1EVnETud6t1aw'  # old sheet (Demand/Ref tabs)
 ENT_SHEET_ID  = '1BCOWyyUTVmWkVIxKzMV28oZPhBWdlWAr_S1iEYVimJI'  # new spends sheet
 ENT_GID_NEW   = '0'
-TRIG_SHEET_ID = '1HhZhB4yOXYWFoO1NMMBhM0XB1xVQP-LpEHqLIKLIAO8'  # Dec'26 triggers sheet
+TRIG_SHEET_ID = '1HhZhB4yOXYWFoO1NMMBhM0XB1xVQP-LpEHqLIKLIAO8'  # Dec'26 triggers sheet (kept for history)
+TRIG_SHEET_ID_LIVE = '1AIwUtfsZ0M1jHLeDClRDtlPfPjEFCMQNQh3Ol9s6AUM'  # Jan'27 triggers sheet
 TRIG_GID_NEW  = '0'
 EXCEL_PATH = r'C:\Users\Deepanshi Ahuja\Desktop\Enterprise-dashboard-sold_cpl.xlsx'
 DASH_PATH  = os.path.join(os.path.dirname(__file__), 'margin', 'index.html')
@@ -92,7 +93,7 @@ try:
     ent_rows = [r for r in ent_rows_raw
                 if (r.get('Brand') or '').strip() not in ('', '#N/A', 'N/A')
                 and (r.get('BU Type') or '').strip().lower() in VALID_BU_TYPES
-                and (r.get('Month') or '').strip() == "Dec'26"]
+                and (r.get('Month') or '').strip() == "Jan'27"]
     spend_brands = set()
     for r in ent_rows:
         b = (r.get('Brand') or '').strip().lower()
@@ -106,7 +107,7 @@ except Exception as e:
 
 # ── 2. Fetch new triggers sheet ──
 print('Fetching Triggers sheet...')
-trig_rows = gsheet_csv(TRIG_SHEET_ID, TRIG_GID_NEW)
+trig_rows = gsheet_csv(TRIG_SHEET_ID, TRIG_GID_NEW) + gsheet_csv(TRIG_SHEET_ID_LIVE, TRIG_GID_NEW)
 
 # ── 3. Aggregate triggers + Unique Gen ──
 print('Aggregating triggers...')
@@ -160,7 +161,7 @@ for r in trig_rows:
             date_str = datetime.strptime(date_raw, '%d-%b-%Y').strftime('%Y-%m-%d')
     except:
         date_str = date_raw
-    if not date_str.startswith('2026-12'):
+    if not date_str.startswith(('2026-12', '2027-01')):
         continue
 
     # Brand/model normalization
@@ -199,7 +200,7 @@ for r in trig_rows:
 
     # Campaign-name level aggregation (for Google Campaigns tab exact matching)
     utm = (r.get('utm_campaign') or '').strip()
-    if utm:
+    if utm and date_str.startswith('2027-01'):
         ct_key = f'{utm}'
         ct_trig_agg[ct_key] = ct_trig_agg.get(ct_key, 0) + effective
 
@@ -312,6 +313,7 @@ HIST_CAMP_SHEETS = {
     "Sep'26": ('1KXaUoUsEIrMHajuMGegVSYCnfeVmCLEfQFX9eujavp0', '0'),
     "Oct'26": ('1-zfVWep63EUMuedKEAcXAEV4gawJ1R3zYzvuadb8QLk', '0'),
     "Nov'26": ('127wAiu04aIeV8V7RicOwlutE5ALv0KyKwPBfhnZi1ZU', '0'),
+    "Dec'26": (TRIG_SHEET_ID, '0'),
 }
 HIST_JLR_BRANDS = {'jlr','land rover','jaguar','lexus','citroen','river','jeep'}
 HIST_CAMP_MONTHS = set(HIST_CAMP_SHEETS.keys())
